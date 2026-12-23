@@ -1,6 +1,6 @@
 # Para mi hermosa Fernanda
 
-Un ramo de lirios y rosas, una mariposa azul y una promesa que se escribe en pantalla. La escena de Three.js se genera en el navegador. Está inspirada en el video de @halilcolak.dev.
+Un ramo de lirios y rosas, una mariposa azul y una promesa que se escribe en pantalla. El vuelo de la mariposa va formando el ramo píxel a píxel. Las flores se modelan en 3D en el navegador con Three.js y se dibujan con una paleta de 256 colores. Al terminar el ramo, la mariposa sigue revoloteando encima de él. Está inspirada en el video de @halilcolak.dev.
 
 - Arrastra el ramo para girarlo y toca la flecha circular para repetir la animación.
 - Al abrir el enlace se intenta reproducir el fragmento de **Lovesong** de Adele que va de 2:32 a 4:47. El MP3 dura 2 minutos y 15 segundos. Si el navegador requiere interacción, toca el ramo o el botón de música.

@@ -89,35 +89,30 @@ function morphoTexture() {
   return texture;
 }
 
-// Projected x, y and depth in half-second steps. A single introductory
-// sweep is followed by a continuous circuit over and behind the flowers.
-const route = [
-  [-2.15,-1.12,1.8], [-2.50,-0.34,1.7], [-1.42,-1.52,1.9],
-  [1.74,-0.48,1.45], [1.58,1.09,1.6], [-0.94,1.78,2.05],
-  [-2.04,1.87,1.08], [-1.26,1.94,1.94], [-0.18,2.40,1.91],
-  [0.69,2.55,1.48], [1.35,2.43,1.37], [1.87,2.63,0.31],
-  [2.21,2.33,-0.12], [2.31,2.40,-0.61], [2.15,2.34,-1.23],
-  [1.96,2.12,-1.62], [1.72,2.08,-2.04], [1.52,1.94,-2.26],
-  [1.17,1.87,-2.7], [0.68,1.79,-2.81], [0.12,1.75,-2.95],
-  [-0.54,1.65,-2.76], [-1.21,1.93,-2.64], [-1.61,2.05,-2.39],
-  [-1.90,2.09,-1.66], [-2.19,1.86,-1.12], [-2.31,1.71,0.23],
-  [-1.98,2.20,0.94], [-1.62,2.23,1.26], [-1.03,2.12,1.85],
-  [-0.33,2.35,1.99], [0.13,2.18,2.03], [0.42,2.10,2.12],
-  [0.77,2.19,2.08], [1.16,2.33,1.94], [1.52,2.21,1.80],
-  [1.14,2.38,1.62], [-0.94,1.78,2.05], [-2.04,1.87,1.08],
-  [-1.26,1.94,1.94],
-];
-const path = new THREE.CatmullRomCurve3(route.map(([x,y,z]) =>
-  new THREE.Vector3(x, (y + z * 0.225) / 0.974, z)
-), false, 'catmullrom', 0.42);
+// Projected world coordinates, at half-second intervals, in the same
+// reference frame as the squares the wings release.
+const sweep = new THREE.CatmullRomCurve3([
+  [-2.03,-.45],[-2.2,-1.10],[-.48,-1.52],[1.51,-.83],[2.19,.45],
+  [1.23,.90],[-.41,1.10],[-1.99,1.19],[-1.29,2.01],[.20,2.52],
+  [1.52,2.19],[1.91,2.02]
+].map(([x,y])=>new THREE.Vector3(x,y,0)),false,'catmullrom',.41)
 
-// Anticipate turns instead of flipping orientation at a change of direction.
-const directions = [
-  0.68,-0.62,-1.46,-1.18,0.87,1.48,0.24,-1.37,-1.12,-1.42,
-  -1.39,-0.78,-0.96,-0.14,0.66,0.82,0.97,1.12,1.17,1.38,
-  1.25,1.12,1.06,1.20,1.41,1.08,0.21,-0.74,-1.16,-1.27,
-  -1.36,-0.92,-0.78,-1.17,-1.38,-0.23,0.92,1.48,0.24,-1.37,
-];
+// Once the last petals have formed, hover in front of the crown. There
+// is no wraparound or return to the entrance point.
+export function flight(t, out, close=0){
+  const tt = Math.max(0,t-5.5)
+  if(t<5.5) sweep.getPoint(t/5.5, out)
+  else {
+    const x = 1.91*Math.cos(.84*tt) + .13*Math.sin(2.7*tt)
+    const height = 2.735-.16*x*x + .103*Math.sin(2.31*tt)
+    out.set(x*(1-.24*close),height*(1-close)+close*(2.13-.14*x*x),0)
+  }
+  out.y += .078*Math.sin(t*6.74)+.021*Math.sin(t*24)
+  // Leave space for the tips of the fully extended wings on tall screens.
+  if(out.y>2.74) out.y=2.74+.064*Math.tanh((out.y-2.74)/.064)
+  out.x += .048*Math.sin(t*4.81)
+  return out
+}
 
 export function createButterfly() {
   const group = new THREE.Group();
@@ -163,28 +158,23 @@ export function createButterfly() {
     body(end.x, end.y, end.z, 0.007, 0.008);
   }
 
-  const facing = new THREE.CubicInterpolant(directions.map((_, i) => i / 2), directions, 1);
-  function update(seconds) {
-    const t = seconds < 3 ? seconds : 3 + (seconds - 3) % 16;
-    const u = t * 2 / (route.length - 1);
-    path.getPoint(u, group.position);
-    const wave = Math.PI * t / 8;
-    const flap = wave * 66 + 0.92 * Math.sin(wave * 9);
-    const beat = Math.sin(flap);
-    const gliding = 0.5 + 0.5 * Math.cos(wave * 11);
-    const lift = 0.42 + (0.84 - gliding * 0.40) * beat;
-    wings[0].rotation.y = -lift;
-    wings[1].rotation.y = lift;
-    wingMat.color.setRGB(0.75 + beat * 0.2, 0.90 + beat * 0.19, 1.12);
-    group.position.y += 0.058 * Math.sin(wave * 17) - 0.019 * beat;
-    group.position.x += 0.031 * Math.cos(wave * 14);
+  const ahead = new THREE.Vector3()
+  function update(t, close=0) {
+    flight(t,group.position,close)
+    flight(t+.12,ahead,close)
+    const beat = Math.sin(23*t+1.05*Math.sin(t*3.65))
+    const lift = .48+(.63+.09*Math.sin(3*t))*beat
+    wings[0].rotation.y = -lift
+    wings[1].rotation.y = lift
+    wingMat.color.setRGB(.94+beat*.10,1.09+beat*.10,1.25)
+    const turn = -1.14*Math.tanh(7*(ahead.x-group.position.x))
     group.rotation.set(
-      -0.28 - 0.19 * Math.cos(wave * 9) + 0.055 * beat,
-      0.38 * Math.cos(wave * 7) + 0.14 * Math.sin(wave * 17),
-      facing.evaluate(t)[0] + 0.15 * Math.sin(wave * 8),
-      'ZXY',
-    );
+      -.29-.23*Math.cos(2.11*t)+.07*beat,
+      .32*Math.cos(t*2.21)+.12*Math.sin(6*t),
+      turn+.17*Math.sin(t*2.68),
+      'ZXY')
+    group.scale.setScalar(1.04+.062*Math.sin(t*2.45))
   }
-  update(0);
-  return {group, update};
+  update(0)
+  return {group,update}
 }

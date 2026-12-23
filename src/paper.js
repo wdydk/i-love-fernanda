@@ -70,10 +70,10 @@ function wrap() {
         // Darken the hidden side of the overlap and the pinch behind the ribbon.
         const lap = 1 - (tau / 5) / (1.86 - .24 * t);
         const occlusion = Math.exp(-Math.max(0, u - lap) * 14);
-        const shade = .67 + t * .25 + fold * 4.2 - .27 * occlusion - .25 * (1 - t) ** 7;
+        const shade = .80 + t * .20 + fold * 5.6 - .27 * occlusion - .25 * (1 - t) ** 7;
         const color = border
           ? new THREE.Color(0xffd7dc)
-          : blend(layer ? 0xb94f6f : 0xcc6b82, layer ? 0xf59bb3 : 0xffb5c1, t ** 2)
+          : blend(layer ? 0xc26578 : 0xd47a90, layer ? 0xf59bb3 : 0xffb5c1, t ** 2)
             .multiplyScalar(shade);
         return [r * sin(a), neck + h, r * cos(a), color];
       };

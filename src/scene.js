@@ -1,69 +1,63 @@
 import * as THREE from 'three'
 import {createPaper} from './paper.js'
 import {createFlowers} from './flowers.js'
-import {createButterfly} from './butterfly.js'
+import {createButterfly, flight} from './butterfly.js'
+import {createPixels} from './pixels.js'
+import {randomStream} from './petal.js'
 
-const {sin, cos, min, max, PI, exp} = Math
+const {sin, cos, min, max, exp} = Math
 const ease = (a,b,t) => THREE.MathUtils.smoothstep(t,a,b)
-const rgb = h => new THREE.Color(h)
 
-// A fine trail of light follows the butterfly while the bouquet takes shape.
-function glitter(butterfly) {
-  const n=3950, geo=new THREE.BufferGeometry(), pos=new Float32Array(n*3), palette=new Float32Array(n*3)
-  const points=new THREE.BufferAttribute(pos,3)
-  points.setUsage(THREE.DynamicDrawUsage)
-  geo.setAttribute('position',points)
-  geo.setAttribute('color',new THREE.BufferAttribute(palette,3))
-  const random=Array.from({length:n},()=>[Math.random(),Math.random()*Math.PI*2,Math.random(),Math.random()])
-  const colors=[0xff96c2,0xffedcb,0xffcad7,0xffffff,0x76ccff,0xff82a7].map(rgb)
-  for(let i=0;i<n;i++) colors[i%6].toArray(palette,i*3)
-  const mat=new THREE.PointsMaterial({transparent:true,blending:THREE.AdditiveBlending,vertexColors:true,depthWrite:false,opacity:.75,size:1.5,sizeAttenuation:false})
-  const cloud=new THREE.Points(geo,mat)
+// A few smaller sparks stay airborne, continuing after the flowers have formed.
+function glitter(){
+  const n=540, rng=randomStream(334)
+  const xyz=new THREE.BufferAttribute(new Float32Array(n*3),3)
+  const colors=new THREE.BufferAttribute(new Float32Array(n*3),3)
+  const spark=Array.from({length:n},(_,i)=>{
+    const tint=new THREE.Color([0xffafcf,0xffecbb,0x7adbff,0xcbefff][i%4])
+    colors.setXYZ(i,tint.r,tint.g,tint.b)
+    return [rng(),rng()*6.283,rng()]
+  })
+  const geo=new THREE.BufferGeometry()
+  geo.setAttribute('position',xyz.setUsage(THREE.DynamicDrawUsage))
+  geo.setAttribute('color',colors)
+  const mat=new THREE.PointsMaterial({
+    vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,
+    depthWrite:false,opacity:.67,sizeAttenuation:false
+  })
+  const cloud=new THREE.Points(geo,mat), p=new THREE.Vector3()
   cloud.frustumCulled=false
-  const path=Array.from({length:37},()=>new THREE.Vector3())
-  function draw(t,level,width) {
-    const intro=1-ease(3,3.65,t), count=Math.round(155+intro*(n-155))
-    const trail=1.1+intro*.54
-    for(let j=path.length-1;j>=0;j--){
-      butterfly.update(max(0,t-j*trail/(path.length-1)))
-      path[j].copy(butterfly.group.position)
-    }
+  function draw(time,units,zoom){
+    const intro=1-ease(5.2,6.25,time), count=Math.floor(80+(n-80)*intro)
     for(let i=0;i<count;i++){
-      const [a,angle,r,k]=random[i], v=(a+t*.78)%1
-      if(i<min(1850,155+intro*1695)){
-        const j=v*35, b=j|0, p=path[b], q=path[b+1], f=j-b
-        const w=(.05+v*.47)*r*(1+.9*intro)
-        pos[3*i]=p.x+(q.x-p.x)*f+cos(angle)*w
-        pos[3*i+1]=p.y+(q.y-p.y)*f+sin(angle)*w-v*v*.46
-        pos[3*i+2]=p.z+(q.z-p.z)*f+.05
-      }else{
-        const radius=level<.46 ? .35+max(0,level+1.82)*.83 : 2.15*Math.sqrt(max(0,1-((level-.46)/2.58)**2))
-        const d=radius*(.65+.62*r)+.52*v
-        pos[3*i]=d*cos(angle+t*.5)
-        pos[3*i+1]=level+v*(k-.35)*1.55
-        pos[3*i+2]=d*sin(angle+t*.5)
-      }
+      const [seed,angle,r]=spark[i], t=(time*.92+seed)%1
+      flight(max(0,time-t*(.61+.48*intro)),p,zoom)
+      const spread=r*(.08+t*(.22+.16*intro))
+      xyz.setXYZ(i,p.x+spread*cos(angle),p.y+spread*sin(angle)-t*t*.33,-.6)
     }
-    mat.size=max(1.1,width/440)
-    mat.opacity=.48+.32*intro
+    mat.size=max(1.18,units/54)
+    mat.opacity=.53+.15*intro
     geo.setDrawRange(0,count)
-    points.needsUpdate=true
+    xyz.needsUpdate=true
   }
   return {cloud,draw}
 }
 
 export function createScene(canvas){
-  const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})
+  renderer.autoClear=false
+  renderer.setClearColor(0x000000,0)
   const scene=new THREE.Scene()
   const camera=new THREE.OrthographicCamera(-3,3,3,-3,.1,55)
-  const bouquet=new THREE.Group(), paper=createPaper(), flowers=createFlowers()
-  const butterfly=createButterfly(), dust=glitter(butterfly)
-  bouquet.add(paper,flowers)
-  scene.add(bouquet,butterfly.group,dust.cloud)
-  scene.add(new THREE.HemisphereLight(0xfffaff,0xffced4,1.47))
-  const sun = new THREE.DirectionalLight(0xfff5ea,2.14)
-  sun.position.set(-3.2,4.4,5.6)
-  const rim = new THREE.DirectionalLight(0xffcee9,1.6)
+  const bouquet=new THREE.Group(), flowers=createFlowers(), pixels=createPixels()
+  flowers.position.y=.18
+  flowers.scale.setScalar(.87)
+  bouquet.add(createPaper(),flowers)
+  scene.add(bouquet)
+  scene.add(new THREE.HemisphereLight(0xfffaff,0xffc6ce,1.14))
+  const sun = new THREE.DirectionalLight(0xfff8ee,2.58)
+  sun.position.set(-3.2,5.2,5.6)
+  const rim = new THREE.DirectionalLight(0xffe1f0,1.76)
   rim.position.set(3.5,4,-3)
   scene.add(sun,rim)
   renderer.shadowMap.enabled=true
@@ -74,71 +68,62 @@ export function createScene(canvas){
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias=-.00025
   sun.shadow.normalBias=.012
-  sun.shadow.intensity=.95
-  const cutoff=new THREE.Plane(new THREE.Vector3(0,-1,0),-4)
-  renderer.localClippingEnabled=true
-  // A dotted texture catches the light on the flowers and the paper.
-  const grain={value:1}
-  function stipple(shader){
-    shader.uniforms.density=grain
-    shader.fragmentShader='uniform float density;\n'+shader.fragmentShader.replace(
-      '#include <dithering_fragment>',
-      `vec2 grid = gl_FragCoord.xy / density;
-       float dotLight = 1.0-smoothstep(.05,.52,length(fract(grid+vec2(.23,.18))-.5));
-       vec2 id = floor(grid);
-       float noise = fract(52.982 * fract(dot(id, vec2(.06711, .005837))));
-       gl_FragColor.rgb *= .913 + .175 * dotLight + .104 * noise;
-       gl_FragColor.rgb += .041 * dotLight * smoothstep(.29, .97,noise);`
-    )
-  }
-  bouquet.traverse(m=>{
-    if(!m.isMesh) return
-    m.material.clippingPlanes=[cutoff]
-    m.material.clipShadows=true
-    m.material.onBeforeCompile=stipple
-    m.receiveShadow=true
-  })
-  let w,h,units,ratio
+  sun.shadow.intensity=.93
+  bouquet.traverse(m=>{if(m.isMesh)m.receiveShadow=true})
+
+  const sky=new THREE.Scene(), hoverCam=camera.clone()
+  const butterfly=createButterfly(), dust=glitter()
+  hoverCam.position.z=8
+  sky.add(butterfly.group,dust.cloud,new THREE.HemisphereLight(0xfffaff,0xcac7ff,2))
+
+  let w,h,units,invalidated=true
   function resize(){
     w=canvas.clientWidth; h=canvas.clientHeight
     if(!w||!h) return
-    ratio=min(2.4,window.devicePixelRatio||1,1100/max(w,h))
+    const ratio=min(2.4,window.devicePixelRatio||1,1200/max(w,h))
     renderer.setPixelRatio(ratio)
     renderer.setSize(w,h,false)
-    units=min(w/5.78,h/6.35)
-    grain.value=max(2, Math.round(units*ratio/39))
+    units=min(w/5.76,h/6.68)
+    hoverCam.top=h/(2*units);hoverCam.bottom=-hoverCam.top
+    hoverCam.right=w/(2*units);hoverCam.left=-hoverCam.right
+    hoverCam.updateProjectionMatrix()
+    pixels.resize(w,h,units,ratio)
+    invalidated=true
   }
   resize()
   let spin=0, offset=0, last=0, zoom=0, held=false, dragTime=-10, velocity=0
   function render(t,still=false){
+    if(!units)return
     const dt=max(0,min(.6,t-last))
     last=t
     if(!held) {
-      const speed=.33+.33*(1-ease(4,6,t))+.20*(1-ease(13,14,t))*ease(6,8,t)
+      const speed=(.27+.27*(1-ease(12,16,t)))*ease(5.15,6.48,t)
       spin+=dt*speed*ease(0,1.8,t-dragTime)
       offset+=dt*velocity
       velocity*=exp(-dt*4.7)
     }
-    const approach=ease(6.1,8.96,t)*(1-ease(11.34,13.48,t))
-    zoom += ((held ? 0 : approach * ease(.4,1.8,t-dragTime)) - zoom) * (1 - exp(-dt*18))
-    const angle=.265+zoom*1.21
-    const focus=.088+zoom*.42
-    const scale=units*(1+zoom*1.8)
+    const approach=ease(7.45,10.15,t)*(1-ease(12.05,14.7,t))
+    zoom+=((held?0:approach*ease(.4,1.8,t-dragTime))-zoom)*(1-exp(-dt*18))
+    const angle=.278+zoom*1.197
+    const focus=.32+zoom*.765
+    const scale=units*(1+zoom*1.52)
     camera.position.set(0,focus+sin(angle)*12,cos(angle)*12)
     camera.lookAt(0,focus,0)
     camera.top=h/(2*scale);camera.bottom=-camera.top
     camera.right=w/(2*scale);camera.left=-camera.right
     camera.updateProjectionMatrix()
-    cutoff.constant=t<.7?-3.1:t<2.32?-2.92+3.62*(t-.7)/1.62:.7+2.62*(t-2.32)/.91
-    flowers.visible=t>2.31
-    flowers.position.y=.18; flowers.scale.setScalar(.22+.65*ease(2.31,3.19,t))
-    bouquet.rotation.y=(still?0:spin-2.67)+offset
-    bouquet.visible=t>.7
-    butterfly.group.visible=true
+    const rotation=(still?0:spin)+offset
+    const changed=invalidated||rotation!==bouquet.rotation.y||zoom>0||t>5.15
+    bouquet.rotation.y=rotation
+    pixels.draw(renderer,scene,camera,t,changed)
+    invalidated=false
+    // Separate projection keeps the butterfly attached to the top of
+    // the flowers, including throughout the overhead close-up.
     dust.cloud.visible=!still
-    if(!still) dust.draw(t,cutoff.constant,units*5.78)
-    else butterfly.update(5.3)
-    renderer.render(scene,camera)
+    if(!still)dust.draw(t,units,zoom)
+    butterfly.update(still?6.18:t,zoom)
+    renderer.clearDepth()
+    renderer.render(sky,hoverCam)
     canvas.parentNode.style.setProperty('--close',zoom.toFixed(3))
   }
   let pointerX=0, prev=0
@@ -159,6 +144,6 @@ export function createScene(canvas){
     dragTime=last
   })
   canvas.addEventListener('lostpointercapture',()=>{held=false;dragTime=last})
-  function reset(){zoom=0;spin=0;last=0;offset=0;velocity=0;dragTime=-10}
+  function reset(){invalidated=true;zoom=0;spin=0;last=0;offset=0;velocity=0;dragTime=-10}
   return {render,reset,resize}
 }
