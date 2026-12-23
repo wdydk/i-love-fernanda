@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09050b">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="Hice florecer este ramo para ti, mi amor.">
+<meta property="og:title" content="Para mi hermosa Fernanda ♡">
+<meta property="og:description" content="Una sorpresa para ti, mi amor.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="%OG_URL%/para-ti.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un ramo de flores rosas para Fernanda">
+<link rel="icon" href="/corazon.svg">
+<title>Para mi hermosa Fernanda ♡</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div class="controls">
+  <button id="replay" aria-label="Volver a ver la animación" title="Volver a ver">
+    <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.34 6M4 4v6h6"/></svg>
+  </button>
+  <div class="sound">
+    <button id="music" aria-label="Reproducir Lovesong de Adele" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4q0-2 2-1l13 8q1.7 1 0 2L8 21q-2 1-2-1z"/></svg>
+      <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>Lovesong <small>· Adele</small></span>
+    </button>
+    <button id="details" hidden aria-expanded="false" aria-controls="player" aria-label="Mostrar el reproductor de Spotify">
+      <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke-width="2" stroke="currentColor" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <div id="player" inert>
+      <div id="spotify"></div>
+      <a href="https://open.spotify.com/track/7nm6DlSzzJTH1rk2e6EgJz" target="_blank" rel="noopener noreferrer">Abrir en Spotify ↗</a>
+    </div>
+  </div>
+</div>
+<main>
+  <div class="stage">
+    <canvas id="bouquet" aria-label="Ramo de lirios rosados y rosas con una mariposa azul. Arrastra para girarlo."></canvas>
+  </div>
+  <section>
+    <div class="intro"><span>Para mi hermosa</span></div>
+    <h1>Fernanda</h1>
+    <p>Te amo mucho, mi vida.<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M21 33C16 29 2 17 4 10 6 2 15 7 19 15 22 6 30 -1 35 5 40 13 25 29 18 34"/></svg></p>
+    <div id="code" lang="es"></div>
+  </section>
+</main>
+<audio id="song" preload="auto" src="/musica.mp3"></audio>
+<script type="module" src="/src/main.js"></script>
+</body></html>
