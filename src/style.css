@@ -90,16 +90,10 @@ p svg{height:1.03em;width:1.03em;fill:none;stroke:#ff94b1;stroke-width:2;stroke-
 .controls>*{pointer-events:auto}
 .sound{display:flex;align-items:center;position:relative;border:1px solid #fbd3df38;border-radius:24px;background:#1b101780;backdrop-filter:blur(16px)}
 .sound button{background:none;border:0;backdrop-filter:none;height:40px}
-.sound button:not([hidden]):hover{background:#ffbfd515}
+.sound button:hover{background:#ffbfd515}
 .sound small{font:inherit;opacity:.77}
 #music{padding:0 15px}
 #music svg{color:var(--pink);width:17px}
-#music[aria-pressed=true] svg,#music[aria-pressed=false] .wave,[hidden]{display:none}
-#details{padding:0 13px 0 9px}
-#details svg{width:16px}
-#details[aria-expanded=true] svg{transform:rotate(180deg)}
-#player{position:absolute;top:calc(100% + 12px);left:0;width:min(330px,86vw);background:#170f18;border:1px solid #ffc9d82b;border-radius:14px;opacity:0;pointer-events:none;overflow:hidden;transition:opacity .2s;transform:translateY(-6px)}
-#player.open{opacity:1;pointer-events:auto;transform:none}
-#player iframe{border:0;display:block}
-#player a{display:block;font-size:13px;text-align:center;color:#ffcedd;text-decoration:none;padding:9px}
+#music[aria-pressed=true] svg,#music[aria-pressed=false] .wave,
+#music.needs-tap .track,#music:not(.needs-tap) .hint{display:none}
 @media(max-width:720px),(max-height:520px){.sound button{height:34px}#music{padding:0 11px}}

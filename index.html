@@ -27,15 +27,9 @@
     <button id="music" aria-label="Reproducir Lovesong de Adele" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4q0-2 2-1l13 8q1.7 1 0 2L8 21q-2 1-2-1z"/></svg>
       <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      <span>Lovesong <small>· Adele</small></span>
+      <span class="track">Lovesong <small>· Adele</small></span>
+      <span class="hint">Toca para escuchar</span>
     </button>
-    <button id="details" hidden aria-expanded="false" aria-controls="player" aria-label="Mostrar el reproductor de Spotify">
-      <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke-width="2" stroke="currentColor" stroke-linecap="round" fill="none"/></svg>
-    </button>
-    <div id="player" inert>
-      <div id="spotify"></div>
-      <a href="https://open.spotify.com/track/7nm6DlSzzJTH1rk2e6EgJz" target="_blank" rel="noopener noreferrer">Abrir en Spotify ↗</a>
-    </div>
   </div>
 </div>
 <main>
@@ -49,6 +43,6 @@
     <div id="code" lang="es"></div>
   </section>
 </main>
-<audio id="song" preload="auto" src="/musica.mp3"></audio>
+<audio id="song" autoplay preload="auto" src="/musica.mp3?v=152-287"></audio>
 <script type="module" src="/src/main.js"></script>
 </body></html>

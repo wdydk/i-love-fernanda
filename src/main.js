@@ -72,7 +72,7 @@ function replay(){
 
 }
 $('replay').addEventListener('click',replay)
-startMusic({clip:song,button:music,panel:$('player'),details:$('details'),replay:$('replay')})
+startMusic({clip:song, button:music, replay:$('replay')})
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     pausedAt=performance.now()
